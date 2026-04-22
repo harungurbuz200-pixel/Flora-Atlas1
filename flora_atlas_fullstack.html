@@ -1,0 +1,1353 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Flora Atlas – ÇÜ Çiçekli Bitkiler</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Lora:ital,wght@0,600;1,400&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+:root {
+  --bg: #f0f4f1;
+  --card: #ffffff;
+  --surface: #e8efe9;
+  --forest: #1b4332;
+  --moss: #2d6a4f;
+  --fern: #40916c;
+  --sage: #74c69d;
+  --mint: #b7e4c7;
+  --cream: #fefae0;
+  --gold: #d4a017;
+  --text: #1a2e1f;
+  --text2: #4a6658;
+  --text3: #8aab97;
+  --red: #c0392b;
+  --orange: #d97706;
+  --green: #2d7a3a;
+  --purple: #6b3fa0;
+  --blue: #1a6b8a;
+  --nav-h: 68px;
+  --status-h: 44px;
+}
+
+html, body { height:100%; overflow:hidden; }
+body {
+  font-family: 'Outfit', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  max-width: 430px;
+  margin: 0 auto;
+  height: 100dvh;
+  position: relative;
+  box-shadow: 0 0 60px rgba(0,0,0,.15);
+}
+
+.status-bar {
+  background: var(--forest);
+  height: var(--status-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  flex-shrink: 0;
+}
+.status-time { color: #fff; font-size: 15px; font-weight: 600; }
+.status-icons { display:flex; gap:6px; align-items:center; }
+.status-icons span { color:#fff; font-size:14px; }
+
+.screen { display: none; flex-direction: column; flex: 1; overflow: hidden; }
+.screen.active { display: flex; }
+
+.topbar { background: var(--forest); padding: 16px 20px 14px; flex-shrink: 0; }
+.topbar-row { display:flex; align-items:center; gap:10px; }
+.topbar h1 { font-family:'Lora',serif; font-size:20px; color:#fff; flex:1; }
+.topbar p { color: var(--sage); font-size:12px; margin-top:4px; }
+.btn-icon {
+  background: rgba(255,255,255,.12);
+  border: none; border-radius: 10px;
+  width:38px; height:38px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:18px; cursor:pointer; color:#fff;
+  transition: background .2s;
+}
+.btn-icon:hover { background: rgba(255,255,255,.22); }
+
+.search-wrap {
+  margin-top:12px;
+  background: rgba(255,255,255,.12);
+  border-radius:12px;
+  display:flex; align-items:center; gap:8px;
+  padding: 9px 14px;
+}
+.search-wrap input {
+  flex:1; background:none; border:none; outline:none;
+  color:#fff; font-size:14px; font-family:'Outfit',sans-serif;
+}
+.search-wrap input::placeholder { color: rgba(255,255,255,.5); }
+.search-icon { color: rgba(255,255,255,.6); font-size:16px; }
+
+.scroll { flex:1; overflow-y:auto; padding:16px; }
+.scroll::-webkit-scrollbar { display:none; }
+
+.stats-row { display:flex; gap:10px; margin-bottom:16px; }
+.stat-chip {
+  flex:1; background:var(--card); border-radius:14px;
+  padding:12px 10px; text-align:center;
+  box-shadow: 0 2px 8px rgba(0,0,0,.06);
+}
+.stat-chip .num { font-size:22px; font-weight:700; color:var(--forest); display:block; line-height:1; }
+.stat-chip .lbl { font-size:10px; color:var(--text3); margin-top:3px; text-transform:uppercase; letter-spacing:.5px; }
+
+.sec-title {
+  font-size:13px; font-weight:600; color:var(--text2);
+  text-transform:uppercase; letter-spacing:.8px;
+  margin: 0 0 10px;
+  display:flex; align-items:center; justify-content:space-between;
+}
+.sec-title a { font-size:12px; color:var(--fern); text-decoration:none; font-weight:400; text-transform:none; cursor:pointer; }
+
+.pills { display:flex; gap:8px; overflow-x:auto; padding-bottom:4px; margin-bottom:16px; }
+.pills::-webkit-scrollbar { display:none; }
+.pill {
+  flex-shrink:0; padding:7px 14px; border-radius:20px;
+  font-size:13px; font-weight:500; cursor:pointer;
+  border:1.5px solid var(--mint); color:var(--moss);
+  background: var(--card); transition:.2s;
+  white-space:nowrap;
+}
+.pill.active, .pill:hover { background:var(--forest); color:#fff; border-color:var(--forest); }
+
+.plant-grid { display:flex; flex-direction:column; gap:12px; }
+.plant-card {
+  background:var(--card); border-radius:16px;
+  overflow:hidden; cursor:pointer;
+  box-shadow: 0 2px 12px rgba(0,0,0,.07);
+  transition: transform .2s, box-shadow .2s;
+  display:flex;
+}
+.plant-card:active { transform:scale(.98); }
+.plant-card-emoji {
+  width:90px; flex-shrink:0;
+  display:flex; align-items:center; justify-content:center;
+  font-size:40px;
+  background: linear-gradient(135deg, var(--surface), var(--mint));
+}
+.plant-card-body { padding:12px 14px; flex:1; min-width:0; }
+.plant-card-name { font-family:'Lora',serif; font-size:14px; font-style:italic; color:var(--text); margin-bottom:2px; }
+.plant-card-common { font-size:12px; color:var(--text2); margin-bottom:8px; }
+.plant-card-footer { display:flex; align-items:center; gap:6px; }
+.family-tag { font-size:10px; background:var(--surface); color:var(--moss); padding:2px 8px; border-radius:6px; font-weight:500; }
+.loc-tag { font-size:10px; color:var(--text3); }
+
+.badge { font-size:10px; font-weight:700; padding:2px 7px; border-radius:6px; letter-spacing:.5px; margin-left:auto; white-space:nowrap; }
+.badge-cr { background:#fde8e8; color:var(--red); }
+.badge-en { background:#fef3e2; color:var(--orange); }
+.badge-vu { background:#e8f5e9; color:var(--green); }
+.badge-lc { background:#e8f0fe; color:var(--blue); }
+.badge-dd { background:#f3e8ff; color:var(--purple); }
+
+#mapSVG { width:100%; height:100%; }
+.map-wrapper { flex:1; position:relative; overflow:hidden; }
+.map-fab {
+  position:absolute; bottom:20px; right:20px; z-index:20;
+  background:var(--forest); color:#fff; border:none;
+  width:50px; height:50px; border-radius:50%;
+  font-size:22px; cursor:pointer; box-shadow:0 4px 16px rgba(0,0,0,.25);
+  display:flex; align-items:center; justify-content:center;
+}
+.map-legend {
+  position:absolute; top:16px; left:16px; z-index:20;
+  background:rgba(255,255,255,.9); border-radius:12px;
+  padding:10px 14px; box-shadow:0 2px 12px rgba(0,0,0,.12);
+  font-size:11px; color:var(--text);
+  backdrop-filter:blur(8px);
+}
+.map-legend div { display:flex; align-items:center; gap:6px; margin-bottom:4px; }
+.map-legend div:last-child { margin-bottom:0; }
+.leg-dot { width:10px; height:10px; border-radius:50%; flex-shrink:0; }
+
+.sheet-overlay {
+  position:fixed; inset:0; z-index:200;
+  background:rgba(0,0,0,.4);
+  opacity:0; pointer-events:none;
+  transition: opacity .3s;
+  max-width:430px; margin:0 auto;
+}
+.sheet-overlay.open { opacity:1; pointer-events:all; }
+.sheet {
+  position:absolute; bottom:0; left:0; right:0;
+  background:var(--card); border-radius:24px 24px 0 0;
+  transform:translateY(100%); transition:transform .35s cubic-bezier(.4,0,.2,1);
+  max-height:80dvh; overflow-y:auto;
+  padding-bottom:env(safe-area-inset-bottom, 20px);
+}
+.sheet-overlay.open .sheet { transform:translateY(0); }
+.sheet-handle { width:40px; height:4px; background:#e0e0e0; border-radius:2px; margin:12px auto 0; }
+.sheet-hero {
+  height:160px; display:flex; align-items:center; justify-content:center;
+  font-size:72px;
+  background: linear-gradient(135deg, var(--surface), var(--mint));
+}
+.sheet-body { padding:20px; }
+.sheet-badges { display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap; }
+.sheet-name { font-family:'Lora',serif; font-size:22px; font-style:italic; color:var(--text); margin-bottom:4px; }
+.sheet-common { font-size:14px; color:var(--text2); margin-bottom:16px; }
+.sheet-divider { height:1px; background:var(--surface); margin:14px 0; }
+.sheet-label { font-size:11px; text-transform:uppercase; letter-spacing:.8px; color:var(--text3); margin-bottom:6px; }
+.sheet-value { font-size:14px; color:var(--text); line-height:1.6; }
+.sheet-row { display:flex; gap:16px; margin-bottom:14px; }
+.sheet-col { flex:1; }
+.sheet-note {
+  background:var(--surface); border-radius:12px; padding:14px;
+  font-size:13px; color:var(--text2); line-height:1.6;
+  border-left:3px solid var(--fern); margin-top:14px;
+}
+.sheet-coords { font-size:11px; color:var(--text3); margin-top:10px; font-family:monospace; }
+
+.photo-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:16px; }
+.photo-tile {
+  border-radius:14px; overflow:hidden; aspect-ratio:1;
+  background:linear-gradient(135deg, var(--surface), var(--mint));
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  cursor:pointer; transition:.2s;
+  box-shadow:0 2px 8px rgba(0,0,0,.07);
+}
+.photo-tile:active { transform:scale(.97); }
+.photo-tile .emoji { font-size:48px; }
+.photo-tile .name { font-size:10px; color:var(--text2); text-align:center; padding:6px 8px; font-style:italic; }
+
+.bottom-nav {
+  height: var(--nav-h);
+  background: var(--card);
+  border-top: 1px solid var(--surface);
+  display: flex;
+  flex-shrink: 0;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.nav-item {
+  flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:4px; cursor:pointer; border:none; background:none;
+  color:var(--text3); font-family:'Outfit',sans-serif; font-size:10px;
+  transition:.2s; position:relative;
+}
+.nav-item.active { color:var(--forest); }
+.nav-item .icon { font-size:22px; line-height:1; }
+.nav-item.active::after {
+  content:''; position:absolute; bottom:0; left:50%; transform:translateX(-50%);
+  width:24px; height:3px; background:var(--forest); border-radius:2px 2px 0 0;
+}
+
+.toast {
+  position:fixed; bottom:90px; left:50%; transform:translateX(-50%) translateY(20px);
+  background:var(--forest); color:#fff; padding:10px 20px; border-radius:20px;
+  font-size:13px; opacity:0; pointer-events:none; transition:.3s; z-index:300;
+  white-space:nowrap; max-width:300px;
+}
+.toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+
+.map-pin { cursor:pointer; transition:.15s; }
+.map-pin:hover circle:first-child { opacity:.8; }
+.pin-ring { animation: pinPulse 2.5s ease-in-out infinite; transform-origin:center; }
+@keyframes pinPulse { 0%,100%{opacity:.5;} 50%{opacity:0;} }
+
+/* ════ AUTH ════ */
+.auth-overlay {
+  position:fixed; inset:0; z-index:600;
+  background: var(--forest);
+  display:flex; flex-direction:column;
+  align-items:center; justify-content:flex-start;
+  max-width:430px; margin:0 auto;
+  overflow-y:auto;
+  padding: 0 0 40px;
+}
+.auth-header { width:100%; padding: 50px 30px 30px; text-align:center; }
+.auth-logo { font-size:64px; margin-bottom:16px; }
+.auth-title { font-family:'Lora',serif; font-size:28px; color:#fff; margin-bottom:6px; }
+.auth-subtitle { color:var(--sage); font-size:13px; line-height:1.6; }
+.auth-tabs {
+  display:flex; width:calc(100% - 48px); margin: 0 24px 24px;
+  background:rgba(255,255,255,.08); border-radius:12px; padding:4px;
+}
+.auth-tab {
+  flex:1; padding:10px; border:none; background:none;
+  color:rgba(255,255,255,.5); font-family:'Outfit',sans-serif; font-size:14px; font-weight:500;
+  border-radius:9px; cursor:pointer; transition:.2s;
+}
+.auth-tab.active { background:rgba(255,255,255,.15); color:#fff; }
+.auth-form { width:calc(100% - 48px); margin:0 24px; display:flex; flex-direction:column; gap:14px; }
+.auth-form.hidden { display:none; }
+.form-group { display:flex; flex-direction:column; gap:6px; }
+.form-label { font-size:12px; color:var(--sage); letter-spacing:.5px; text-transform:uppercase; }
+.form-input {
+  background:rgba(255,255,255,.1); border:1.5px solid rgba(255,255,255,.15);
+  border-radius:12px; padding:13px 16px;
+  color:#fff; font-size:15px; font-family:'Outfit',sans-serif;
+  outline:none; transition:.2s;
+}
+.form-input::placeholder { color:rgba(255,255,255,.3); }
+.form-input:focus { border-color:var(--sage); background:rgba(255,255,255,.15); }
+.form-input.error { border-color:#ff6b6b; }
+.form-hint { font-size:11px; color:rgba(255,255,255,.35); margin-top:2px; }
+.form-error { font-size:12px; color:#ff9999; display:none; }
+.form-error.show { display:block; }
+.btn-auth {
+  background: var(--fern); color:#fff; border:none;
+  padding:15px; border-radius:14px; font-size:16px; font-weight:600;
+  font-family:'Outfit',sans-serif; cursor:pointer;
+  box-shadow:0 4px 20px rgba(64,145,108,.4);
+  transition:.2s; margin-top:6px; position:relative;
+}
+.btn-auth:active { transform:scale(.98); }
+.btn-auth:disabled { opacity:.5; cursor:not-allowed; }
+.auth-divider {
+  display:flex; align-items:center; gap:12px; margin:4px 0;
+  color:rgba(255,255,255,.25); font-size:12px;
+}
+.auth-divider::before, .auth-divider::after {
+  content:''; flex:1; height:1px; background:rgba(255,255,255,.15);
+}
+
+/* ════ PROFILE ════ */
+.profile-header {
+  background:var(--forest); padding:24px 20px;
+  display:flex; flex-direction:column; align-items:center; gap:12px;
+  flex-shrink:0;
+}
+.profile-avatar {
+  width:72px; height:72px; border-radius:50%;
+  background:linear-gradient(135deg, var(--fern), var(--moss));
+  display:flex; align-items:center; justify-content:center;
+  font-size:32px; color:#fff; font-weight:700;
+  border:3px solid rgba(255,255,255,.3);
+}
+.profile-name { font-family:'Lora',serif; font-size:18px; color:#fff; }
+.profile-id { font-size:12px; color:var(--sage); font-family:monospace; }
+.profile-role {
+  font-size:11px; background:rgba(255,255,255,.15); color:var(--mint);
+  padding:3px 12px; border-radius:20px; letter-spacing:.5px; text-transform:uppercase;
+}
+
+/* ════ REPORT FORM ════ */
+.report-form { padding:16px; display:flex; flex-direction:column; gap:14px; }
+.rform-group { display:flex; flex-direction:column; gap:6px; }
+.rform-label { font-size:12px; color:var(--text2); font-weight:600; letter-spacing:.3px; }
+.rform-input {
+  background:var(--card); border:1.5px solid var(--surface);
+  border-radius:12px; padding:12px 14px;
+  color:var(--text); font-size:14px; font-family:'Outfit',sans-serif;
+  outline:none; transition:.2s;
+}
+.rform-input:focus { border-color:var(--fern); }
+.rform-textarea {
+  background:var(--card); border:1.5px solid var(--surface);
+  border-radius:12px; padding:12px 14px;
+  color:var(--text); font-size:14px; font-family:'Outfit',sans-serif;
+  outline:none; transition:.2s; resize:none; height:90px;
+}
+.rform-textarea:focus { border-color:var(--fern); }
+.rform-select {
+  background:var(--card); border:1.5px solid var(--surface);
+  border-radius:12px; padding:12px 14px;
+  color:var(--text); font-size:14px; font-family:'Outfit',sans-serif;
+  outline:none; transition:.2s; appearance:none;
+}
+.rform-select:focus { border-color:var(--fern); }
+.btn-submit {
+  background:var(--forest); color:#fff; border:none;
+  padding:15px; border-radius:14px; font-size:15px; font-weight:600;
+  font-family:'Outfit',sans-serif; cursor:pointer;
+  box-shadow:0 4px 16px rgba(27,67,50,.3); transition:.2s;
+}
+.btn-submit:disabled { opacity:.5; cursor:not-allowed; }
+
+.report-card {
+  background:var(--card); border-radius:14px;
+  padding:14px; box-shadow:0 2px 8px rgba(0,0,0,.06);
+  margin-bottom:10px;
+}
+.report-card-header { display:flex; align-items:center; gap:10px; margin-bottom:8px; }
+.report-card-icon { font-size:28px; }
+.report-card-title { font-family:'Lora',serif; font-size:14px; font-style:italic; flex:1; }
+.report-status { font-size:10px; padding:3px 8px; border-radius:6px; font-weight:600; }
+.status-pending { background:#fef3e2; color:var(--orange); }
+.status-approved { background:#e8f5e9; color:var(--green); }
+.status-review { background:#e8f0fe; color:var(--blue); }
+.report-card-meta { font-size:11px; color:var(--text3); }
+.report-card-loc { font-size:12px; color:var(--text2); margin-top:4px; }
+
+.notif-dot {
+  position:absolute; top:6px; right:6px;
+  width:8px; height:8px; background:#e53e3e; border-radius:50%;
+}
+
+.success-screen {
+  position:fixed; inset:0; z-index:700;
+  background:var(--forest);
+  display:none; flex-direction:column; align-items:center; justify-content:center;
+  text-align:center; padding:40px;
+  max-width:430px; margin:0 auto;
+}
+.success-screen.show { display:flex; animation:fadeIn .4s ease; }
+@keyframes fadeIn { from{opacity:0;transform:scale(.95)} to{opacity:1;transform:scale(1)} }
+.success-icon { font-size:80px; margin-bottom:20px; }
+.success-title { font-family:'Lora',serif; font-size:26px; color:#fff; margin-bottom:10px; }
+.success-text { color:var(--sage); font-size:14px; line-height:1.7; margin-bottom:30px; }
+.btn-success {
+  background:rgba(255,255,255,.15); color:#fff; border:1.5px solid rgba(255,255,255,.3);
+  padding:14px 36px; border-radius:14px; font-size:15px;
+  font-family:'Outfit',sans-serif; font-weight:600; cursor:pointer;
+}
+
+/* Loading spinner */
+.spinner {
+  display:inline-block; width:18px; height:18px;
+  border:2px solid rgba(255,255,255,.3);
+  border-top-color:#fff; border-radius:50%;
+  animation: spin .6s linear infinite; vertical-align:middle; margin-right:6px;
+}
+@keyframes spin { to { transform:rotate(360deg); } }
+
+/* Loading overlay */
+.loading-overlay {
+  position:fixed; inset:0; z-index:800;
+  background:var(--forest);
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:20px; max-width:430px; margin:0 auto;
+  transition: opacity .4s;
+}
+.loading-overlay.hidden { opacity:0; pointer-events:none; }
+.loading-logo { font-size:72px; animation: pulse 1.5s ease-in-out infinite; }
+@keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.1)} }
+.loading-text { font-family:'Lora',serif; font-size:22px; color:#fff; }
+.loading-sub { color:var(--sage); font-size:13px; }
+</style>
+</head>
+<body>
+
+<!-- LOADING -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="loading-logo">🌿</div>
+  <div class="loading-text">Flora Atlas</div>
+  <div class="loading-sub">Yükleniyor…</div>
+</div>
+
+<!-- AUTH OVERLAY -->
+<div class="auth-overlay" id="authOverlay" style="display:none">
+  <div class="auth-header">
+    <div class="auth-logo">🌿</div>
+    <div class="auth-title">Flora Atlas</div>
+    <div class="auth-subtitle">Çukurova Üniversitesi<br>Çiçekli Bitkiler Florası · Teknofest 2026</div>
+  </div>
+  <div class="auth-tabs">
+    <button class="auth-tab active" onclick="switchAuthTab('login')">Giriş Yap</button>
+    <button class="auth-tab" onclick="switchAuthTab('register')">Kayıt Ol</button>
+  </div>
+  <!-- LOGIN -->
+  <div class="auth-form" id="loginForm">
+    <div class="form-group">
+      <label class="form-label">Öğrenci Numarası</label>
+      <input class="form-input" id="loginNo" type="text" placeholder="Örn: U20231234" maxlength="12">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Şifre</label>
+      <input class="form-input" id="loginPass" type="password" placeholder="Şifrenizi girin">
+    </div>
+    <div class="form-error" id="loginError">Öğrenci numarası veya şifre hatalı.</div>
+    <button class="btn-auth" id="btnLogin" onclick="doLogin()">Giriş Yap</button>
+    <div class="auth-divider">veya</div>
+    <div style="text-align:center;color:rgba(255,255,255,.4);font-size:12px;line-height:1.6;">
+      Hesabınız yok mu? <span style="color:var(--sage);cursor:pointer;" onclick="switchAuthTab('register')">Kayıt olun →</span>
+    </div>
+  </div>
+  <!-- REGISTER -->
+  <div class="auth-form hidden" id="registerForm">
+    <div class="form-group">
+      <label class="form-label">Ad Soyad</label>
+      <input class="form-input" id="regName" type="text" placeholder="Adınız ve soyadınız">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Öğrenci Numarası</label>
+      <input class="form-input" id="regNo" type="text" placeholder="Örn: U20231234" maxlength="12">
+      <span class="form-hint">Üniversite kimliğinizdeki numara</span>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Bölüm</label>
+      <input class="form-input" id="regDept" type="text" placeholder="Örn: Fen Bilgisi Öğretmenliği">
+    </div>
+    <div class="form-group">
+      <label class="form-label">E-posta</label>
+      <input class="form-input" id="regEmail" type="email" placeholder="ogrenci@cu.edu.tr">
+      <span class="form-hint">Üniversite e-posta adresi tercih edilir</span>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Şifre</label>
+      <input class="form-input" id="regPass" type="password" placeholder="En az 6 karakter">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Şifre Tekrar</label>
+      <input class="form-input" id="regPass2" type="password" placeholder="Şifrenizi tekrar girin">
+    </div>
+    <div class="form-error" id="registerError">Lütfen tüm alanları doldurun.</div>
+    <button class="btn-auth" id="btnRegister" onclick="doRegister()">Kayıt Ol</button>
+    <div style="text-align:center;color:rgba(255,255,255,.4);font-size:12px;line-height:1.6;">
+      Hesabınız var mı? <span style="color:var(--sage);cursor:pointer;" onclick="switchAuthTab('login')">Giriş yapın →</span>
+    </div>
+  </div>
+</div>
+
+<!-- SUCCESS SCREEN -->
+<div class="success-screen" id="successScreen">
+  <div class="success-icon">✅</div>
+  <div class="success-title">Bildirim Gönderildi!</div>
+  <div class="success-text">Tür tespitin başarıyla kaydedildi.<br>Ekibimiz kısa sürede değerlendirip<br>seninle iletişime geçecek.</div>
+  <button class="btn-success" onclick="hideSuccess()">Ana Sayfaya Dön</button>
+</div>
+
+<!-- STATUS BAR -->
+<div class="status-bar">
+  <span class="status-time" id="clock">09:41</span>
+  <div class="status-icons"><span>📶</span><span>🔋</span></div>
+</div>
+
+<!-- SCREEN: HOME -->
+<div class="screen active" id="screen-home">
+  <div class="topbar">
+    <div class="topbar-row">
+      <div style="flex:1">
+        <h1>🌿 Flora Atlas</h1>
+        <p>Çukurova Üniversitesi · Adana</p>
+      </div>
+      <button class="btn-icon" onclick="goScreen('report', document.querySelectorAll('.nav-item')[4])">📣</button>
+      <button class="btn-icon" onclick="goScreen('profile', document.querySelectorAll('.nav-item')[3])">👤</button>
+    </div>
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="text" placeholder="Tür adı veya familya ara..." id="searchInput" oninput="filterPlants()">
+    </div>
+  </div>
+  <div class="scroll">
+    <div class="stats-row">
+      <div class="stat-chip"><span class="num" id="totalCount">18</span><span class="lbl">Tür</span></div>
+      <div class="stat-chip"><span class="num">8</span><span class="lbl">Familya</span></div>
+      <div class="stat-chip"><span class="num">5</span><span class="lbl">Bölge</span></div>
+      <div class="stat-chip"><span class="num" id="reportCount">0</span><span class="lbl">Bildirim</span></div>
+    </div>
+    <p class="sec-title">Familyalar</p>
+    <div class="pills" id="pills">
+      <div class="pill active" onclick="filterFamily(this,'Tümü')">Tümü</div>
+      <div class="pill" onclick="filterFamily(this,'Asteraceae')">Asteraceae</div>
+      <div class="pill" onclick="filterFamily(this,'Lamiaceae')">Lamiaceae</div>
+      <div class="pill" onclick="filterFamily(this,'Ranunculaceae')">Ranunculaceae</div>
+      <div class="pill" onclick="filterFamily(this,'Orchidaceae')">Orchidaceae</div>
+      <div class="pill" onclick="filterFamily(this,'Papaveraceae')">Papaveraceae</div>
+      <div class="pill" onclick="filterFamily(this,'Cistaceae')">Cistaceae</div>
+      <div class="pill" onclick="filterFamily(this,'Asparagaceae')">Asparagaceae</div>
+      <div class="pill" onclick="filterFamily(this,'Fabaceae')">Fabaceae</div>
+    </div>
+    <p class="sec-title">Tespit Edilen Türler <a onclick="goScreen('report', document.querySelectorAll('.nav-item')[4])">+ Tür Bildir</a></p>
+    <div class="plant-grid" id="plantGrid"></div>
+    <div style="height:20px"></div>
+  </div>
+</div>
+
+<!-- SCREEN: MAP -->
+<div class="screen" id="screen-map">
+  <div class="topbar">
+    <div class="topbar-row">
+      <h1>🗺️ Kampüs Haritası</h1>
+      <button class="btn-icon" onclick="showToast('Katmanlar filtrelendi')">🎛️</button>
+    </div>
+  </div>
+  <div class="map-wrapper">
+    <div class="map-legend">
+      <div><span class="leg-dot" style="background:#e53e3e"></span>Kritik (CR)</div>
+      <div><span class="leg-dot" style="background:#d97706"></span>Tehlikede (EN)</div>
+      <div><span class="leg-dot" style="background:#2d7a3a"></span>Savunmasız (VU)</div>
+      <div><span class="leg-dot" style="background:#1a6b8a"></span>Az Endişe (LC)</div>
+    </div>
+    <svg id="mapSVG" viewBox="0 0 400 520" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="bg2" cx="50%" cy="50%" r="60%">
+          <stop offset="0%" stop-color="#2d5a3d"/>
+          <stop offset="100%" stop-color="#1b3a2a"/>
+        </radialGradient>
+      </defs>
+      <rect width="400" height="520" fill="url(#bg2)"/>
+      <g opacity=".07" stroke="#74c69d" stroke-width=".5">
+        <line x1="0" y1="130" x2="400" y2="130"/><line x1="0" y1="260" x2="400" y2="260"/>
+        <line x1="0" y1="390" x2="400" y2="390"/>
+        <line x1="100" y1="0" x2="100" y2="520"/><line x1="200" y1="0" x2="200" y2="520"/>
+        <line x1="300" y1="0" x2="300" y2="520"/>
+      </g>
+      <polygon points="30,30 370,20 385,490 20,500" fill="none" stroke="#74c69d" stroke-width="1.5" stroke-dasharray="6,4" opacity=".5"/>
+      <text x="200" y="15" text-anchor="middle" fill="#74c69d" font-size="9" font-family="Outfit" opacity=".7" letter-spacing="2">ÇUKUROVA ÜNİVERSİTESİ</text>
+      <ellipse cx="300" cy="160" rx="55" ry="38" fill="#1a4a5a" opacity=".9"/>
+      <ellipse cx="300" cy="160" rx="50" ry="33" fill="#1d5570" opacity=".6"/>
+      <text x="300" y="163" text-anchor="middle" fill="#7eb8d0" font-size="8" font-family="Outfit">GÖL</text>
+      <path d="M40,240 Q200,232 360,240" stroke="#243f30" stroke-width="12" fill="none" opacity=".8"/>
+      <path d="M200,40 L200,480" stroke="#243f30" stroke-width="9" fill="none" opacity=".7"/>
+      <path d="M80,60 L80,460" stroke="#243f30" stroke-width="6" fill="none" opacity=".5"/>
+      <path d="M310,50 L310,470" stroke="#243f30" stroke-width="6" fill="none" opacity=".5"/>
+      <rect x="240" y="300" width="90" height="65" rx="4" fill="#1e3d2c" stroke="#4a8c5c" stroke-width="1.5"/>
+      <text x="285" y="328" text-anchor="middle" fill="#7eb898" font-size="7" font-family="Outfit">BALCALI</text>
+      <text x="285" y="339" text-anchor="middle" fill="#7eb898" font-size="7" font-family="Outfit">HASTANESİ</text>
+      <rect x="115" y="120" width="85" height="60" rx="4" fill="#1e3d2c" stroke="#4a8c5c" stroke-width="1.5"/>
+      <text x="157" y="148" text-anchor="middle" fill="#7eb898" font-size="7" font-family="Outfit">MÜHENDİSLİK</text>
+      <text x="157" y="159" text-anchor="middle" fill="#7eb898" font-size="7" font-family="Outfit">FAKÜLTESİ</text>
+      <rect x="38" y="300" width="80" height="60" rx="4" fill="#1e3d2c" stroke="#4a8c5c" stroke-width="1.5"/>
+      <text x="78" y="327" text-anchor="middle" fill="#7eb898" font-size="7" font-family="Outfit">ZİRAAT</text>
+      <text x="78" y="338" text-anchor="middle" fill="#7eb898" font-size="7" font-family="Outfit">FAKÜLTESİ</text>
+      <rect x="210" y="140" width="68" height="50" rx="4" fill="#1a4a2a" stroke="#7eb898" stroke-width="1.5"/>
+      <text x="244" y="162" text-anchor="middle" fill="#a3e635" font-size="7" font-family="Outfit">BOTANİK</text>
+      <text x="244" y="173" text-anchor="middle" fill="#a3e635" font-size="7" font-family="Outfit">BAHÇESİ</text>
+      <rect x="145" y="255" width="80" height="55" rx="4" fill="#1e3d2c" stroke="#4a8c5c" stroke-width="1.5"/>
+      <text x="185" y="280" text-anchor="middle" fill="#7eb898" font-size="7" font-family="Outfit">MERKEZ</text>
+      <text x="185" y="291" text-anchor="middle" fill="#7eb898" font-size="7" font-family="Outfit">KAMPÜS</text>
+      <ellipse cx="65" cy="175" rx="45" ry="35" fill="#1a3a2a" opacity=".7"/>
+      <text x="65" y="177" text-anchor="middle" fill="#4a8c5c" font-size="7" font-family="Outfit" opacity=".9">KB YAMAÇ</text>
+      <g id="pinsLayer"></g>
+      <g transform="translate(25,500)">
+        <line x1="0" y1="0" x2="80" y2="0" stroke="#74c69d" stroke-width="1.5"/>
+        <line x1="0" y1="-3" x2="0" y2="3" stroke="#74c69d" stroke-width="1.5"/>
+        <line x1="80" y1="-3" x2="80" y2="3" stroke="#74c69d" stroke-width="1.5"/>
+        <text x="40" y="-6" text-anchor="middle" fill="#74c69d" font-size="8" font-family="Outfit">500 m</text>
+      </g>
+    </svg>
+    <button class="map-fab" onclick="showToast('Konumunuz bulunuyor...')">📍</button>
+  </div>
+</div>
+
+<!-- SCREEN: GALLERY -->
+<div class="screen" id="screen-gallery">
+  <div class="topbar">
+    <div class="topbar-row">
+      <h1>📷 Fotoğraf Galerisi</h1>
+      <button class="btn-icon" onclick="goScreen('report', document.querySelectorAll('.nav-item')[4])">➕</button>
+    </div>
+  </div>
+  <div class="scroll" style="padding:0">
+    <div class="photo-grid" id="photoGrid"></div>
+  </div>
+</div>
+
+<!-- SCREEN: PROFILE -->
+<div class="screen" id="screen-profile">
+  <div class="profile-header">
+    <div class="profile-avatar" id="profileAvatar">🌿</div>
+    <div class="profile-name" id="profileName">Ad Soyad</div>
+    <div class="profile-id" id="profileId">U0000000</div>
+    <div class="profile-role" id="profileRole">Fen Bilgisi Öğretmenliği</div>
+  </div>
+  <div class="scroll">
+    <p class="sec-title" style="margin-bottom:12px">Bildirimlerim
+      <span id="myReportsBadge" style="font-size:11px;background:var(--surface);color:var(--moss);padding:2px 8px;border-radius:10px;font-weight:600;">0</span>
+    </p>
+    <div id="myReports">
+      <div style="text-align:center;padding:30px;color:var(--text3);font-size:13px;">
+        Henüz bildirim göndermediniz.<br>
+        <span style="color:var(--fern);cursor:pointer;" onclick="goScreen('report', document.querySelectorAll('.nav-item')[4])">İlk tür tespitinizi bildirin →</span>
+      </div>
+    </div>
+    <div style="height:10px"></div>
+    <p class="sec-title" style="margin-bottom:12px">Hesap</p>
+    <div style="background:var(--card);border-radius:14px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.06);">
+      <div style="padding:14px 16px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--surface);">
+        <span style="font-size:20px">📧</span>
+        <div style="flex:1">
+          <div style="font-size:12px;color:var(--text3)">E-posta</div>
+          <div style="font-size:14px;color:var(--text)" id="profileEmail">—</div>
+        </div>
+      </div>
+      <div style="padding:14px 16px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--surface);">
+        <span style="font-size:20px">🎓</span>
+        <div style="flex:1">
+          <div style="font-size:12px;color:var(--text3)">Bölüm</div>
+          <div style="font-size:14px;color:var(--text)" id="profileDept">Fen Bilgisi Öğretmenliği</div>
+        </div>
+      </div>
+      <div style="padding:14px 16px;display:flex;align-items:center;gap:12px;">
+        <span style="font-size:20px">🏆</span>
+        <div style="flex:1">
+          <div style="font-size:12px;color:var(--text3)">Proje</div>
+          <div style="font-size:14px;color:var(--text)">Teknofest 2026 – Biyolojik Çeşitlilik</div>
+        </div>
+      </div>
+    </div>
+    <div style="height:14px"></div>
+    <!-- Üye olma tarihi ve istatistik -->
+    <div style="background:var(--card);border-radius:14px;padding:16px;box-shadow:0 2px 8px rgba(0,0,0,.06);">
+      <div style="font-size:12px;color:var(--text3);margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px;">İstatistikler</div>
+      <div style="display:flex;gap:16px;">
+        <div style="flex:1;text-align:center;">
+          <div style="font-size:24px;font-weight:700;color:var(--forest)" id="statReports">0</div>
+          <div style="font-size:10px;color:var(--text3)">Bildirim</div>
+        </div>
+        <div style="flex:1;text-align:center;">
+          <div style="font-size:24px;font-weight:700;color:var(--forest)" id="statApproved">0</div>
+          <div style="font-size:10px;color:var(--text3)">Onaylanan</div>
+        </div>
+        <div style="flex:1;text-align:center;">
+          <div style="font-size:24px;font-weight:700;color:var(--forest)" id="statDays">—</div>
+          <div style="font-size:10px;color:var(--text3)">Gün</div>
+        </div>
+      </div>
+    </div>
+    <div style="height:14px"></div>
+    <button onclick="doLogout()" style="width:100%;background:none;border:1.5px solid #fde8e8;color:var(--red);padding:14px;border-radius:14px;font-size:14px;font-family:'Outfit',sans-serif;font-weight:600;cursor:pointer;">
+      Çıkış Yap
+    </button>
+    <div style="height:20px"></div>
+  </div>
+</div>
+
+<!-- SCREEN: REPORT -->
+<div class="screen" id="screen-report">
+  <div class="topbar">
+    <div class="topbar-row">
+      <h1>📣 Tür Bildir</h1>
+    </div>
+    <p>Kampüste tespit ettiğin bitkiyi bildir</p>
+  </div>
+  <div class="scroll">
+    <div class="report-form">
+      <div class="rform-group">
+        <label class="rform-label">🌿 Tür Adı (opsiyonel)</label>
+        <input class="rform-input" id="repSpecies" type="text" placeholder="Biliyorsanız Latince adını girin">
+      </div>
+      <div class="rform-group">
+        <label class="rform-label">📍 Lokasyon *</label>
+        <select class="rform-select" id="repLocation">
+          <option value="">Lokasyon seçin...</option>
+          <option>Botanik Bahçesi</option>
+          <option>Merkez Kampüs Çimenliği</option>
+          <option>Ziraat Fakültesi Çevresi</option>
+          <option>Mühendislik Fakültesi</option>
+          <option>Göl Kenarı</option>
+          <option>Balcalı – Orman Kenarı</option>
+          <option>Kuzeybatı Yamaçları</option>
+          <option>Yol Kenarları</option>
+          <option>Diğer</option>
+        </select>
+      </div>
+      <div class="rform-group">
+        <label class="rform-label">📅 Tarih *</label>
+        <input class="rform-input" id="repDate" type="date">
+      </div>
+      <div class="rform-group">
+        <label class="rform-label">🌸 Çiçeklenme Durumu</label>
+        <select class="rform-select" id="repBloom">
+          <option value="">Seçin...</option>
+          <option>Tomurcuk</option>
+          <option>Tam Çiçek</option>
+          <option>Meyve Oluşumu</option>
+          <option>Solmuş</option>
+          <option>Vegetatif</option>
+        </select>
+      </div>
+      <div class="rform-group">
+        <label class="rform-label">📝 Açıklama *</label>
+        <textarea class="rform-textarea" id="repNotes" placeholder="Bitkinin özelliklerini, durumunu veya dikkat çeken noktaları yazın..."></textarea>
+      </div>
+      <div class="rform-group">
+        <label class="rform-label">🗺️ GPS Koordinatı (opsiyonel)</label>
+        <input class="rform-input" id="repGPS" type="text" placeholder="Örn: 37.0010° K, 35.3010° D">
+      </div>
+      <button class="btn-submit" id="btnSubmitReport" onclick="submitReport()">Bildirimi Gönder 🌿</button>
+      <div style="height:10px"></div>
+    </div>
+  </div>
+</div>
+
+<!-- SHEET OVERLAY -->
+<div class="sheet-overlay" id="sheetOverlay" onclick="closeSheet(event)">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-hero" id="sheetHero">🌿</div>
+    <div class="sheet-body">
+      <div class="sheet-badges" id="sheetBadges"></div>
+      <div class="sheet-name" id="sheetName"></div>
+      <div class="sheet-common" id="sheetCommon"></div>
+      <div class="sheet-divider"></div>
+      <div class="sheet-row">
+        <div class="sheet-col">
+          <div class="sheet-label">Familya</div>
+          <div class="sheet-value" id="sheetFamily"></div>
+        </div>
+        <div class="sheet-col">
+          <div class="sheet-label">Çiçeklenme</div>
+          <div class="sheet-value" id="sheetBloom"></div>
+        </div>
+      </div>
+      <div class="sheet-label">Lokasyon</div>
+      <div class="sheet-value" id="sheetLocation"></div>
+      <div class="sheet-note" id="sheetNote"></div>
+      <div class="sheet-coords" id="sheetCoords"></div>
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="nav-item active" onclick="goScreen('home',this)">
+    <span class="icon">🏠</span>Ana Sayfa
+  </button>
+  <button class="nav-item" onclick="goScreen('map',this)">
+    <span class="icon">🗺️</span>Harita
+  </button>
+  <button class="nav-item" onclick="goScreen('gallery',this)">
+    <span class="icon">📷</span>Galeri
+  </button>
+  <button class="nav-item" onclick="goScreen('profile',this)">
+    <span class="icon">👤</span>Profil
+  </button>
+  <button class="nav-item" onclick="goScreen('report',this)" style="position:relative;">
+    <span class="icon">📣</span>Bildir
+  </button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════════════
+//  BACKEND: window.storage (persistent key-value)
+// ══════════════════════════════════════════════════
+
+const DB = {
+  // Users stored as: users:{no} → JSON
+  async getUser(no) {
+    try {
+      const r = await window.storage.get('users:' + no);
+      return r ? JSON.parse(r.value) : null;
+    } catch { return null; }
+  },
+  async saveUser(no, data) {
+    try {
+      await window.storage.set('users:' + no, JSON.stringify(data));
+      return true;
+    } catch { return false; }
+  },
+  async userExists(no) {
+    const u = await this.getUser(no);
+    return u !== null;
+  },
+
+  // Reports stored as: reports:{no} → JSON array
+  async getReports(no) {
+    try {
+      const r = await window.storage.get('reports:' + no);
+      return r ? JSON.parse(r.value) : [];
+    } catch { return []; }
+  },
+  async saveReports(no, reports) {
+    try {
+      await window.storage.set('reports:' + no, JSON.stringify(reports));
+      return true;
+    } catch { return false; }
+  },
+  async addReport(no, report) {
+    const reports = await this.getReports(no);
+    reports.push(report);
+    return await this.saveReports(no, reports);
+  },
+
+  // Session: current logged-in user (not shared — personal)
+  async getSession() {
+    try {
+      const r = await window.storage.get('session:active');
+      return r ? JSON.parse(r.value) : null;
+    } catch { return null; }
+  },
+  async saveSession(user) {
+    try {
+      await window.storage.set('session:active', JSON.stringify(user));
+      return true;
+    } catch { return false; }
+  },
+  async clearSession() {
+    try {
+      await window.storage.delete('session:active');
+    } catch {}
+  }
+};
+
+// Simple password hash (SHA-256 via SubtleCrypto)
+async function hashPass(pass) {
+  const enc = new TextEncoder().encode(pass);
+  const buf = await crypto.subtle.digest('SHA-256', enc);
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
+}
+
+// ══════════════════════════════════════════════════
+//  PLANT DATA
+// ══════════════════════════════════════════════════
+const plants = [
+  { id:0,  emoji:"🌻", name:"Helianthus annuus",      common:"Ayçiçeği",              family:"Asteraceae",    status:"lc", statusLabel:"LC", bloom:"Temmuz–Eylül",   location:"Ziraat Tarlaları – Batı Blok",   note:"Kültür kaçkını bireyler doğal florayı temsil eder.",             coords:"36.9965° K, 35.2880° D", px:60,  py:340 },
+  { id:1,  emoji:"💜", name:"Salvia viridis",          common:"Renkli Adaçayı",        family:"Lamiaceae",     status:"lc", statusLabel:"LC", bloom:"Nisan–Temmuz",   location:"Botanik Bahçesi – Güney Parsel",  note:"Labiatae familyasının güzel bir üyesi.",                         coords:"37.0020° K, 35.3095° D", px:248, py:178 },
+  { id:2,  emoji:"🔴", name:"Ranunculus asiaticus",   common:"Asya Düğünçiçeği",      family:"Ranunculaceae", status:"en", statusLabel:"EN", bloom:"Şubat–Nisan",    location:"KB Yamaçları – Taşlık",           note:"Özel habitatı; taşlık ve kumlu yerlerde korunmalı.",             coords:"37.0058° K, 35.2905° D", px:58,  py:185 },
+  { id:3,  emoji:"🟠", name:"Cistus creticus",        common:"Kaya Gülü",             family:"Cistaceae",     status:"vu", statusLabel:"VU", bloom:"Mart–Mayıs",     location:"KB Yamaçları – Kalker",           note:"Garig vejetasyonunun önemli elemanı; turizm baskısına açık.",    coords:"37.0052° K, 35.2892° D", px:52,  py:165 },
+  { id:4,  emoji:"⚪", name:"Anemone coronaria",      common:"Taçlı Anemon",          family:"Ranunculaceae", status:"vu", statusLabel:"VU", bloom:"Ocak–Mart",      location:"Botanik Bahçesi – Kuzey",        note:"Erken açıcı tür; iklim değişikliğine duyarlı.",                  coords:"37.0030° K, 35.3090° D", px:240, py:148 },
+  { id:5,  emoji:"🌷", name:"Orchis italica",         common:"İtalyan Salepçiçeği",   family:"Orchidaceae",   status:"en", statusLabel:"EN", bloom:"Mart–Mayıs",     location:"Balcalı – Orman Kenarı",         note:"Orkide türleri toplanmaya karşı son derece hassastır.",          coords:"36.9999° K, 35.3157° D", px:285, py:340 },
+  { id:6,  emoji:"💜", name:"Muscari neglectum",      common:"Yabani Sümbül",         family:"Asparagaceae",  status:"lc", statusLabel:"LC", bloom:"Mart–Nisan",     location:"Merkez Kampüs Çimenliği",        note:"Peyzaj biçme takvimi çiçeklenme bitmeden uygulanırsa baskılanır.",coords:"37.0008° K, 35.3033° D", px:185, py:280 },
+  { id:7,  emoji:"🌹", name:"Papaver rhoeas",         common:"Gelincik",              family:"Papaveraceae",  status:"lc", statusLabel:"LC", bloom:"Nisan–Haziran",  location:"Ziraat Tarlaları Sınırı",        note:"Tarla kenarı populasyonları herbisit drift'inden korunmalı.",    coords:"36.9975° K, 35.2895° D", px:70,  py:420 },
+  { id:8,  emoji:"🟡", name:"Centaurea solstitialis", common:"Sarı Peygamber Çiçeği", family:"Asteraceae",    status:"lc", statusLabel:"LC", bloom:"Haziran–Eylül",  location:"Kuzeybatı Yamaçları",            note:"Yaz sonunda açar; step habitatını temsil eder.",                 coords:"37.0060° K, 35.2912° D", px:70,  py:200 },
+  { id:9,  emoji:"🔵", name:"Echium vulgare",         common:"Engerek Otu",           family:"Boraginaceae",  status:"lc", statusLabel:"LC", bloom:"Mayıs–Ağustos",  location:"Yol Kenarları – Taşlık",         note:"Polinatörler için önemli nektar kaynağı.",                       coords:"37.0020° K, 35.3050° D", px:185, py:230 },
+  { id:10, emoji:"🌸", name:"Scabiosa atropurpurea",  common:"Yas Çiçeği",            family:"Dipsacaceae",   status:"lc", statusLabel:"LC", bloom:"Haziran–Ekim",   location:"Botanik Bahçesi Doğusu",         note:"Kelebek ve arılar için kritik habitat bitkisi.",                 coords:"37.0028° K, 35.3100° D", px:255, py:130 },
+  { id:11, emoji:"🌼", name:"Hypericum perforatum",   common:"Sarı Kantaron",         family:"Hypericaceae",  status:"lc", statusLabel:"LC", bloom:"Haziran–Ağustos", location:"Göl Kenarı – Kuru Şerit",        note:"Tıbbi bitki olarak toplanıyor; populasyon izlenmeli.",            coords:"37.0018° K, 35.3030° D", px:310, py:195 },
+  { id:12, emoji:"🌺", name:"Convolvulus arvensis",   common:"Tarla Sarmaşığı",       family:"Convolvulaceae",status:"lc", statusLabel:"LC", bloom:"Mayıs–Eylül",    location:"Ziraat Tarlaları",               note:"Geniş yayılış; flora çeşitliliği göstergesi.",                  coords:"36.9970° K, 35.2890° D", px:60,  py:390 },
+  { id:13, emoji:"💛", name:"Trifolium pratense",     common:"Kırmızı Yonca",         family:"Fabaceae",      status:"lc", statusLabel:"LC", bloom:"Mayıs–Temmuz",   location:"Merkez Çimenlik Alanlar",        note:"Azot bağlayıcı; toprak sağlığı için önemli.",                   coords:"37.0005° K, 35.3040° D", px:200, py:275 },
+  { id:14, emoji:"🌸", name:"Lathyrus cicera",        common:"Nohut Mürdümeği",       family:"Fabaceae",      status:"lc", statusLabel:"LC", bloom:"Nisan–Haziran",  location:"Ziraat Fak. Çevresi",           note:"Geleneksel tarım çevrelerinde görülür.",                         coords:"36.9982° K, 35.2900° D", px:82,  py:340 },
+  { id:15, emoji:"🟣", name:"Salvia fruticosa",       common:"Çalı Adaçayı",          family:"Lamiaceae",     status:"vu", statusLabel:"VU", bloom:"Mart–Haziran",   location:"KB Yamaçları – Taşlık",          note:"Aromatik bitki toplaması nedeniyle baskı altında.",              coords:"37.0068° K, 35.2900° D", px:55,  py:175 },
+  { id:16, emoji:"🌷", name:"Ophrys apifera",         common:"Arı Salepçiçeği",       family:"Orchidaceae",   status:"cr", statusLabel:"CR", bloom:"Nisan–Mayıs",    location:"Balcalı – Makilik",              note:"Türkiye'de çok sınırlı yayılış. Kesinlikle korunmalı.",         coords:"37.0001° K, 35.3165° D", px:295, py:360 },
+  { id:17, emoji:"🌼", name:"Bellis perennis",        common:"Koyungözü Papatyası",   family:"Asteraceae",    status:"lc", statusLabel:"LC", bloom:"Ocak–Aralık",    location:"Tüm Kampüs Çimenliği",           note:"Her mevsim görülebilir; biyoçeşitlilik göstergesi.",            coords:"37.0010° K, 35.3010° D", px:190, py:250 },
+];
+
+const statusColors    = { cr:"#e53e3e", en:"#d97706", vu:"#2d7a3a", lc:"#1a6b8a", dd:"#6b3fa0" };
+const statusBadgeClass= { cr:"badge-cr", en:"badge-en", vu:"badge-vu", lc:"badge-lc", dd:"badge-dd" };
+
+// ══════════════════════════════════════════════════
+//  APP STATE
+// ══════════════════════════════════════════════════
+let currentUser = null;
+let userReports = [];
+
+// ══════════════════════════════════════════════════
+//  INIT — check for existing session
+// ══════════════════════════════════════════════════
+async function init() {
+  renderPlants(plants);
+  renderPins();
+  renderGallery();
+
+  // Check if storage is available
+  if (typeof window.storage === 'undefined') {
+    // Fallback to localStorage
+    console.warn('window.storage unavailable, falling back to localStorage');
+    window._storeFallback = JSON.parse(localStorage.getItem('floraStore') || '{}');
+    window.storage = {
+      get: async (k) => window._storeFallback[k] ? { value: window._storeFallback[k] } : null,
+      set: async (k, v) => { window._storeFallback[k] = v; localStorage.setItem('floraStore', JSON.stringify(window._storeFallback)); return { key: k, value: v }; },
+      delete: async (k) => { delete window._storeFallback[k]; localStorage.setItem('floraStore', JSON.stringify(window._storeFallback)); return { deleted: true }; },
+      list: async (prefix) => { const keys = Object.keys(window._storeFallback).filter(k => !prefix || k.startsWith(prefix)); return { keys }; }
+    };
+  }
+
+  // Check for existing session
+  const session = await DB.getSession();
+  if (session) {
+    // Verify user still exists in DB
+    const userInDB = await DB.getUser(session.no);
+    if (userInDB) {
+      currentUser = session;
+      userReports = await DB.getReports(session.no);
+      hideLoading();
+      openApp(false);
+      return;
+    }
+  }
+
+  hideLoading();
+  showAuth();
+}
+
+function hideLoading() {
+  const lo = document.getElementById('loadingOverlay');
+  lo.classList.add('hidden');
+  setTimeout(() => lo.style.display = 'none', 400);
+}
+function showAuth() {
+  const ao = document.getElementById('authOverlay');
+  ao.style.display = 'flex';
+  ao.style.opacity = '1';
+}
+
+// ══════════════════════════════════════════════════
+//  AUTH
+// ══════════════════════════════════════════════════
+function switchAuthTab(tab) {
+  document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('loginForm').classList.add('hidden');
+  document.getElementById('registerForm').classList.add('hidden');
+  document.getElementById('loginError').classList.remove('show');
+  document.getElementById('registerError').classList.remove('show');
+  if (tab === 'login') {
+    document.querySelectorAll('.auth-tab')[0].classList.add('active');
+    document.getElementById('loginForm').classList.remove('hidden');
+  } else {
+    document.querySelectorAll('.auth-tab')[1].classList.add('active');
+    document.getElementById('registerForm').classList.remove('hidden');
+  }
+}
+
+async function doLogin() {
+  const no = document.getElementById('loginNo').value.trim().toUpperCase();
+  const pass = document.getElementById('loginPass').value;
+  const errEl = document.getElementById('loginError');
+  const btn = document.getElementById('btnLogin');
+  errEl.classList.remove('show');
+
+  if (!no || !pass) { errEl.textContent = 'Lütfen tüm alanları doldurun.'; errEl.classList.add('show'); return; }
+
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>Giriş yapılıyor...';
+
+  try {
+    const user = await DB.getUser(no);
+    if (!user) {
+      errEl.textContent = 'Bu öğrenci numarası kayıtlı değil.';
+      errEl.classList.add('show');
+      document.getElementById('loginNo').classList.add('error');
+      return;
+    }
+    const hashed = await hashPass(pass);
+    if (user.passHash !== hashed) {
+      errEl.textContent = 'Öğrenci numarası veya şifre hatalı.';
+      errEl.classList.add('show');
+      document.getElementById('loginPass').value = '';
+      return;
+    }
+    currentUser = { name: user.name, no, dept: user.dept, email: user.email, joinedAt: user.joinedAt };
+    userReports = await DB.getReports(no);
+    await DB.saveSession(currentUser);
+    openApp(true);
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = 'Giriş Yap';
+  }
+}
+
+async function doRegister() {
+  const name  = document.getElementById('regName').value.trim();
+  const no    = document.getElementById('regNo').value.trim().toUpperCase();
+  const dept  = document.getElementById('regDept').value.trim();
+  const email = document.getElementById('regEmail').value.trim();
+  const pass  = document.getElementById('regPass').value;
+  const pass2 = document.getElementById('regPass2').value;
+  const errEl = document.getElementById('registerError');
+  const btn   = document.getElementById('btnRegister');
+  errEl.classList.remove('show');
+
+  if (!name || !no || !dept || !email || !pass || !pass2) {
+    errEl.textContent = 'Lütfen tüm alanları doldurun.'; errEl.classList.add('show'); return;
+  }
+  if (pass.length < 6) {
+    errEl.textContent = 'Şifre en az 6 karakter olmalı.'; errEl.classList.add('show'); return;
+  }
+  if (pass !== pass2) {
+    errEl.textContent = 'Şifreler eşleşmiyor.'; errEl.classList.add('show'); return;
+  }
+
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>Kayıt oluşturuluyor...';
+
+  try {
+    const exists = await DB.userExists(no);
+    if (exists) {
+      errEl.textContent = 'Bu öğrenci numarası zaten kayıtlı.'; errEl.classList.add('show'); return;
+    }
+    const passHash = await hashPass(pass);
+    const userData = { name, dept, email, passHash, joinedAt: new Date().toISOString() };
+    const saved = await DB.saveUser(no, userData);
+    if (!saved) {
+      errEl.textContent = 'Kayıt sırasında bir hata oluştu. Tekrar deneyin.'; errEl.classList.add('show'); return;
+    }
+    currentUser = { name, no, dept, email, joinedAt: userData.joinedAt };
+    userReports = [];
+    await DB.saveSession(currentUser);
+    openApp(true);
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = 'Kayıt Ol';
+  }
+}
+
+function openApp(animate = true) {
+  const ao = document.getElementById('authOverlay');
+  if (animate) {
+    ao.style.transition = 'opacity .4s';
+    ao.style.opacity = '0';
+    setTimeout(() => { ao.style.display = 'none'; }, 400);
+  } else {
+    ao.style.display = 'none';
+  }
+  updateProfileUI();
+  showToast('Hoş geldin, ' + currentUser.name.split(' ')[0] + '! 🌿');
+}
+
+async function doLogout() {
+  await DB.clearSession();
+  currentUser = null;
+  userReports = [];
+  showAuth();
+  document.getElementById('loginNo').value = '';
+  document.getElementById('loginPass').value = '';
+  document.getElementById('loginNo').classList.remove('error');
+  switchAuthTab('login');
+  goScreen('home', document.querySelectorAll('.nav-item')[0]);
+}
+
+function updateProfileUI() {
+  if (!currentUser) return;
+  const initials = currentUser.name.split(' ').map(w => w[0]).join('').slice(0,2).toUpperCase();
+  document.getElementById('profileAvatar').textContent = initials;
+  document.getElementById('profileName').textContent = currentUser.name;
+  document.getElementById('profileId').textContent = currentUser.no;
+  document.getElementById('profileEmail').textContent = currentUser.email || '—';
+  document.getElementById('profileDept').textContent = currentUser.dept || '—';
+  document.getElementById('profileRole').textContent = currentUser.dept || 'Fen Bilgisi Öğretmenliği';
+
+  // Stats
+  const approved = userReports.filter(r => r.status === 'approved').length;
+  document.getElementById('statReports').textContent = userReports.length;
+  document.getElementById('statApproved').textContent = approved;
+
+  if (currentUser.joinedAt) {
+    const days = Math.floor((Date.now() - new Date(currentUser.joinedAt)) / 86400000);
+    document.getElementById('statDays').textContent = days === 0 ? '1' : days;
+  }
+
+  renderMyReports();
+}
+
+// ══════════════════════════════════════════════════
+//  REPORT SUBMIT
+// ══════════════════════════════════════════════════
+async function submitReport() {
+  if (!currentUser) { showToast('⚠️ Lütfen önce giriş yapın!'); return; }
+
+  const species  = document.getElementById('repSpecies').value.trim();
+  const location = document.getElementById('repLocation').value;
+  const date     = document.getElementById('repDate').value;
+  const notes    = document.getElementById('repNotes').value.trim();
+
+  if (!location || !date || !notes) {
+    showToast('⚠️ Lokasyon, tarih ve açıklama zorunlu!'); return;
+  }
+
+  const btn = document.getElementById('btnSubmitReport');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>Kaydediliyor...';
+
+  try {
+    const report = {
+      id: Date.now(),
+      species:  species || 'Bilinmiyor',
+      location, date, notes,
+      bloom:  document.getElementById('repBloom').value,
+      gps:    document.getElementById('repGPS').value.trim(),
+      by:     currentUser.name,
+      no:     currentUser.no,
+      status: 'pending',
+      emoji:  '🌱',
+      createdAt: new Date().toISOString()
+    };
+
+    const ok = await DB.addReport(currentUser.no, report);
+    if (!ok) { showToast('❌ Kayıt sırasında hata oluştu.'); return; }
+
+    userReports.push(report);
+
+    // Reset form
+    ['repSpecies','repNotes','repGPS'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = '';
+    });
+    document.getElementById('repLocation').value = '';
+    document.getElementById('repBloom').value = '';
+    document.getElementById('repDate').valueAsDate = new Date();
+
+    document.getElementById('reportCount').textContent = userReports.length;
+    renderMyReports();
+    showSuccessScreen();
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = 'Bildirimi Gönder 🌿';
+  }
+}
+
+function showSuccessScreen() {
+  document.getElementById('successScreen').classList.add('show');
+}
+function hideSuccess() {
+  document.getElementById('successScreen').classList.remove('show');
+  goScreen('profile', document.querySelectorAll('.nav-item')[3]);
+}
+
+function renderMyReports() {
+  if (!currentUser) return;
+  const container = document.getElementById('myReports');
+  const badge     = document.getElementById('myReportsBadge');
+
+  document.getElementById('reportCount').textContent = userReports.length;
+  if (badge) badge.textContent = userReports.length;
+  document.getElementById('statReports').textContent = userReports.length;
+
+  if (userReports.length === 0) {
+    container.innerHTML = '<div style="text-align:center;padding:30px;color:var(--text3);font-size:13px;">Henüz bildirim göndermediniz.<br><span style="color:var(--fern);cursor:pointer;" onclick="goScreen(\'report\', document.querySelectorAll(\'.nav-item\')[4])">İlk tür tespitinizi bildirin →</span></div>';
+    return;
+  }
+
+  const statusLabels  = { pending:'İnceleniyor', approved:'Onaylandı', review:'Değerlendiriliyor' };
+  const statusClasses = { pending:'status-pending', approved:'status-approved', review:'status-review' };
+
+  container.innerHTML = [...userReports].reverse().map(r => `
+    <div class="report-card">
+      <div class="report-card-header">
+        <span class="report-card-icon">${r.emoji}</span>
+        <div class="report-card-title">${r.species}</div>
+        <span class="report-status ${statusClasses[r.status] || 'status-pending'}">${statusLabels[r.status] || 'İnceleniyor'}</span>
+      </div>
+      <div class="report-card-loc">📍 ${r.location}</div>
+      <div class="report-card-meta" style="margin-top:6px;">📅 ${r.date}${r.bloom ? '  ·  🌸 ' + r.bloom : ''}</div>
+      ${r.notes ? `<div class="report-card-meta" style="margin-top:4px;font-size:11.5px;color:var(--text2);">${r.notes.slice(0,80)}${r.notes.length>80?'…':''}</div>` : ''}
+    </div>`).join('');
+}
+
+// ══════════════════════════════════════════════════
+//  PLANT LIST
+// ══════════════════════════════════════════════════
+let activeFamily = "Tümü";
+
+function renderPlants(list) {
+  const grid = document.getElementById('plantGrid');
+  grid.innerHTML = '';
+  document.getElementById('totalCount').textContent = list.length;
+  if (list.length === 0) {
+    grid.innerHTML = '<div style="text-align:center;padding:40px;color:var(--text3)">Sonuç bulunamadı 🍃</div>';
+    return;
+  }
+  list.forEach(p => {
+    const card = document.createElement('div');
+    card.className = 'plant-card';
+    card.onclick = () => openSheet(p.id);
+    card.innerHTML = `
+      <div class="plant-card-emoji">${p.emoji}</div>
+      <div class="plant-card-body">
+        <div class="plant-card-name">${p.name}</div>
+        <div class="plant-card-common">${p.common}</div>
+        <div class="plant-card-footer">
+          <span class="family-tag">${p.family}</span>
+          <span class="loc-tag">📍 ${p.location.split(' ')[0]}</span>
+          <span class="badge ${statusBadgeClass[p.status]}">${p.statusLabel}</span>
+        </div>
+      </div>`;
+    grid.appendChild(card);
+  });
+}
+
+function filterFamily(el, fam) {
+  document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  activeFamily = fam;
+  applyFilters();
+}
+function filterPlants() { applyFilters(); }
+function applyFilters() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  const filtered = plants.filter(p => {
+    const matchFam = activeFamily === "Tümü" || p.family === activeFamily;
+    const matchQ = !q || p.name.toLowerCase().includes(q) || p.common.toLowerCase().includes(q) || p.family.toLowerCase().includes(q);
+    return matchFam && matchQ;
+  });
+  renderPlants(filtered);
+}
+
+// ══════════════════════════════════════════════════
+//  MAP PINS
+// ══════════════════════════════════════════════════
+function renderPins() {
+  const layer = document.getElementById('pinsLayer');
+  plants.forEach(p => {
+    const col = statusColors[p.status];
+    const g = document.createElementNS("http://www.w3.org/2000/svg","g");
+    g.setAttribute("class","map-pin");
+    g.setAttribute("transform",`translate(${p.px},${p.py})`);
+    g.setAttribute("onclick",`openSheet(${p.id})`);
+    g.innerHTML = `
+      <circle class="pin-ring" r="16" fill="${col}" opacity=".3"/>
+      <circle r="9" fill="${col}" stroke="white" stroke-width="1.5"/>
+      <text text-anchor="middle" dominant-baseline="middle" font-size="8" fill="white" y="0.5">${p.emoji}</text>
+      <text text-anchor="middle" font-size="7" fill="white" y="22" font-family="Outfit" font-style="italic">${p.name.split(' ')[1] || ''}</text>`;
+    layer.appendChild(g);
+  });
+}
+
+// ══════════════════════════════════════════════════
+//  GALLERY
+// ══════════════════════════════════════════════════
+function renderGallery() {
+  const grid = document.getElementById('photoGrid');
+  grid.innerHTML = '';
+  plants.forEach(p => {
+    const tile = document.createElement('div');
+    tile.className = 'photo-tile';
+    tile.onclick = () => openSheet(p.id);
+    tile.innerHTML = `<div class="emoji">${p.emoji}</div><div class="name">${p.name}</div>`;
+    grid.appendChild(tile);
+  });
+}
+
+// ══════════════════════════════════════════════════
+//  DETAIL SHEET
+// ══════════════════════════════════════════════════
+function openSheet(id) {
+  const p = plants[id];
+  document.getElementById('sheetHero').textContent    = p.emoji;
+  document.getElementById('sheetBadges').innerHTML    = `
+    <span class="badge ${statusBadgeClass[p.status]}" style="font-size:12px;padding:4px 12px">${p.statusLabel}</span>
+    <span style="font-size:11px;background:var(--surface);color:var(--moss);padding:4px 12px;border-radius:8px;">${p.family}</span>`;
+  document.getElementById('sheetName').textContent    = p.name;
+  document.getElementById('sheetCommon').textContent  = p.common;
+  document.getElementById('sheetFamily').textContent  = p.family;
+  document.getElementById('sheetBloom').textContent   = p.bloom;
+  document.getElementById('sheetLocation').textContent= p.location;
+  document.getElementById('sheetNote').textContent    = "🛡️ " + p.note;
+  document.getElementById('sheetCoords').textContent  = "📌 " + p.coords;
+  document.getElementById('sheetOverlay').classList.add('open');
+}
+function closeSheet(e) {
+  if (e.target === document.getElementById('sheetOverlay'))
+    document.getElementById('sheetOverlay').classList.remove('open');
+}
+
+// ══════════════════════════════════════════════════
+//  NAVIGATION
+// ══════════════════════════════════════════════════
+function goScreen(name, btn) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  document.getElementById('screen-'+name).classList.add('active');
+  if (btn) btn.classList.add('active');
+  document.getElementById('sheetOverlay').classList.remove('open');
+}
+
+// ══════════════════════════════════════════════════
+//  TOAST & CLOCK
+// ══════════════════════════════════════════════════
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function updateClock() {
+  const now = new Date();
+  document.getElementById('clock').textContent =
+    now.getHours().toString().padStart(2,'0') + ':' + now.getMinutes().toString().padStart(2,'0');
+}
+updateClock();
+setInterval(updateClock, 10000);
+
+// Set today's date
+document.getElementById('repDate').valueAsDate = new Date();
+
+// ══════════════════════════════════════════════════
+//  BOOT
+// ══════════════════════════════════════════════════
+window.addEventListener('load', init);
+</script>
+</body>
+</html>
